@@ -6,4 +6,5 @@ obj/
 !.env.example
 appsettings.Development.json
 *.user
-*.suo
+*.suoMakeupStore-Error.txt
+MakeupStore-Error.txt

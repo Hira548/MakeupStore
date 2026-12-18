@@ -1,0 +1,27 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: makeupstore-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+    ports:
+      - "1436:1433"
+    volumes:
+      - makeup_sql_data:/var/opt/mssql
+
+  makeupstore:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: makeupstore-web
+    ports:
+      - "8085:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__MakeupConn: "Server=db,1433;Database=MakeupStoreDB;User Id=sa;Password=${SA_PASSWORD};Encrypt=False;TrustServerCertificate=True;"
+    depends_on:
+      - db
+
+volumes:
+  makeup_sql_data:
