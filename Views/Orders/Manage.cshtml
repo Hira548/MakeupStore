@@ -1,0 +1,70 @@
+@model IEnumerable<MakeupStore.Models.Order>
+@{
+    ViewData["Title"] = "Manage Orders";
+    var statuses = MakeupStore.Controllers.OrdersController.Statuses;
+    var current = ViewData["Status"] as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Manage Orders</h1>
+  <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-dark">Dashboard</a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+  <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+  <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="mb-3">
+  <a asp-action="Manage" class="btn btn-sm @(string.IsNullOrEmpty(current) ? "btn-dark" : "btn-outline-dark")">All</a>
+  @foreach (var s in statuses)
+  {
+    <a asp-action="Manage" asp-route-status="@s" class="btn btn-sm @(current == s ? "btn-dark" : "btn-outline-dark")">@s</a>
+  }
+</div>
+
+@if (!Model.Any())
+{
+  <p class="text-muted">No orders found.</p>
+}
+else
+{
+  <div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead class="table-dark">
+      <tr><th>#</th><th>Date</th><th>Customer</th><th>Phone</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+      <tr>
+        <td>#@o.OrderID</td>
+        <td>@o.OrderDate.ToString("dd MMM yyyy")</td>
+        <td>@o.CustomerName<br /><small class="text-muted">@o.City</small></td>
+        <td>@o.Phone</td>
+        <td class="text-capitalize">@o.ProductTitle</td>
+        <td>@o.Quantity</td>
+        <td>Rs @o.TotalPrice.ToString("N2")</td>
+        <td style="min-width:200px;">
+          <form asp-action="UpdateStatus" method="post" class="d-flex gap-1">
+            <input type="hidden" name="id" value="@o.OrderID" />
+            <select name="status" class="form-select form-select-sm">
+              @foreach (var s in statuses)
+              {
+                <option value="@s" selected="@(s == o.Status)">@s</option>
+              }
+            </select>
+            <button type="submit" class="btn btn-sm btn-dark">Update</button>
+          </form>
+        </td>
+        <td><a asp-action="Details" asp-route-id="@o.OrderID" class="btn btn-sm btn-outline-secondary">View</a></td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  </div>
+}

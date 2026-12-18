@@ -1,0 +1,43 @@
+@model MakeupStore.Models.Product
+@{ ViewData["Title"] = "Product Details"; }
+
+<h1 class="mb-4">Product Details</h1>
+<div class="row">
+  <div class="col-md-5 mb-3">
+    @if (!string.IsNullOrEmpty(Model.ImagePath))
+    {
+      <img src="@Model.ImagePath" class="img-fluid rounded shadow-sm w-100" style="max-height:440px; object-fit:cover;" alt="@Model.Brand @Model.Name" />
+    }
+    else
+    {
+      <div class="bg-secondary-subtle text-muted d-flex align-items-center justify-content-center rounded" style="height:320px;">No image</div>
+    }
+  </div>
+  <div class="col-md-7">
+    <span class="badge bg-secondary mb-2">@Model.Category</span>
+    <h2 class="text-capitalize">@Model.Brand</h2>
+    <h4 class="text-capitalize text-muted">@Model.Name</h4>
+    <hr />
+    <dl class="row">
+      @if (!string.IsNullOrWhiteSpace(Model.Shade)) { <dt class="col-sm-3">Shade</dt><dd class="col-sm-9">@Model.Shade</dd> }
+      <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@Model.Category</dd>
+      <dt class="col-sm-3">Price</dt><dd class="col-sm-9 fw-bold">Rs @Model.Price.ToString("N2")</dd>
+      @if (!string.IsNullOrWhiteSpace(Model.Description))
+      {
+        <dt class="col-sm-3">About</dt><dd class="col-sm-9">@Model.Description</dd>
+      }
+    </dl>
+    <div class="d-flex flex-wrap gap-2">
+      <a asp-controller="Orders" asp-action="Create" asp-route-productId="@Model.ProductID" class="btn btn-dark btn-lg">Order Now</a>
+      <a asp-action="Index" class="btn btn-outline-secondary btn-lg">Back to List</a>
+      @if (User.IsInRole("Admin"))
+      {
+        <a asp-action="Edit" asp-route-id="@Model.ProductID" class="btn btn-outline-primary btn-lg">Edit</a>
+      }
+    </div>
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+      <p class="text-muted small mt-2">You need to log in to place an order.</p>
+    }
+  </div>
+</div>

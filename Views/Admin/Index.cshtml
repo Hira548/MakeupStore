@@ -1,0 +1,67 @@
+@model IEnumerable<MakeupStore.Models.Order>
+@{ ViewData["Title"] = "Admin Dashboard"; }
+
+<h1 class="mb-4">Admin Dashboard</h1>
+
+<div class="row mb-4">
+  <div class="col-md-4 col-lg mb-3">
+    <div class="card text-bg-dark h-100"><div class="card-body">
+      <h6>Total Products</h6><h2>@ViewData["ProductCount"]</h2>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg mb-3">
+    <div class="card text-bg-primary h-100"><div class="card-body">
+      <h6>Total Users</h6><h2>@ViewData["UserCount"]</h2>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg mb-3">
+    <div class="card text-bg-info h-100"><div class="card-body">
+      <h6>Total Orders</h6><h2>@ViewData["OrderCount"]</h2>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg mb-3">
+    <div class="card text-bg-warning h-100"><div class="card-body">
+      <h6>Pending Orders</h6><h2>@ViewData["PendingCount"]</h2>
+    </div></div>
+  </div>
+  <div class="col-md-4 col-lg mb-3">
+    <div class="card text-bg-success h-100"><div class="card-body">
+      <h6>Revenue (Delivered)</h6><h2>@(((decimal)ViewData["Revenue"]!).ToString("N0"))</h2>
+    </div></div>
+  </div>
+</div>
+
+<div class="mb-4">
+  <a asp-action="ManageProducts" class="btn btn-dark me-2 mb-2">Manage Products</a>
+  <a asp-controller="Orders" asp-action="Manage" class="btn btn-outline-dark me-2 mb-2">Manage Orders</a>
+  <a asp-action="ManageUsers" class="btn btn-outline-dark me-2 mb-2">Manage Users</a>
+  <a asp-controller="Products" asp-action="Create" class="btn btn-success mb-2">+ Add Product</a>
+</div>
+
+<h4>Latest Orders</h4>
+@if (!Model.Any())
+{
+  <p class="text-muted">No orders yet.</p>
+}
+else
+{
+  <table class="table table-striped align-middle">
+    <thead class="table-dark">
+      <tr><th>#</th><th>Date</th><th>Customer</th><th>Product</th><th>Total</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+      <tr>
+        <td>#@o.OrderID</td>
+        <td>@o.OrderDate.ToString("dd MMM yyyy")</td>
+        <td>@o.CustomerName</td>
+        <td class="text-capitalize">@o.ProductTitle</td>
+        <td>Rs @o.TotalPrice.ToString("N2")</td>
+        <td>@o.Status</td>
+        <td><a asp-controller="Orders" asp-action="Details" asp-route-id="@o.OrderID" class="btn btn-sm btn-outline-secondary">View</a></td>
+      </tr>
+    }
+    </tbody>
+  </table>
+}

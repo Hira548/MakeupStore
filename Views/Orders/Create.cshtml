@@ -1,0 +1,86 @@
+@model MakeupStore.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Place Order";
+    var product = (MakeupStore.Models.Product)ViewData["Product"]!;
+}
+
+<h1 class="mb-4">Place Your Order</h1>
+<div class="row">
+  <div class="col-md-5 mb-4">
+    <div class="card shadow-sm">
+      @if (!string.IsNullOrEmpty(product.ImagePath))
+      {
+        <img src="@product.ImagePath" class="card-img-top" style="max-height:320px; object-fit:cover;" alt="@product.Brand @product.Name" />
+      }
+      <div class="card-body">
+        <span class="badge bg-secondary mb-2">@product.Category</span>
+        <h4 class="text-capitalize mb-1">@product.Brand</h4>
+        <p class="text-capitalize mb-1">@product.Name</p>
+        @if (!string.IsNullOrWhiteSpace(product.Shade)) { <p class="text-muted mb-2">Shade: @product.Shade</p> }
+        <p class="fw-bold fs-5 mb-0">Rs @product.Price.ToString("N2")</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <form asp-action="Create" method="post">
+      <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+      <input type="hidden" asp-for="ProductID" />
+
+      <div class="mb-3">
+        <label asp-for="Quantity" class="form-label"></label>
+        <input asp-for="Quantity" type="number" min="1" max="10" class="form-control" id="qty" />
+        <span asp-validation-for="Quantity" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="CustomerName" class="form-label"></label>
+        <input asp-for="CustomerName" class="form-control" />
+        <span asp-validation-for="CustomerName" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" placeholder="03001234567" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="Address" class="form-label"></label>
+        <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Address" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="City" class="form-label"></label>
+        <input asp-for="City" class="form-control" />
+        <span asp-validation-for="City" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="Notes" class="form-label">Notes (optional)</label>
+        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+        <span asp-validation-for="Notes" class="text-danger"></span>
+      </div>
+
+      <div class="alert alert-secondary d-flex justify-content-between align-items-center">
+        <span>Total (Cash on Delivery)</span>
+        <strong id="total" data-price="@product.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)">Rs @product.Price.ToString("N2")</strong>
+      </div>
+
+      <button type="submit" class="btn btn-dark btn-lg">Confirm Order</button>
+      <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductID" class="btn btn-outline-secondary btn-lg">Back</a>
+    </form>
+  </div>
+</div>
+
+@section Scripts {
+  @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+  <script>
+    var qty = document.getElementById('qty');
+    var total = document.getElementById('total');
+    function updateTotal() {
+      var price = parseFloat(total.getAttribute('data-price'));
+      var q = parseInt(qty.value);
+      if (isNaN(q) || q < 1) q = 1;
+      total.textContent = 'Rs ' + (price * q).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    qty.addEventListener('input', updateTotal);
+    updateTotal();
+  </script>
+}

@@ -1,0 +1,72 @@
+@model MakeupStore.Models.Product
+@{
+    ViewData["Title"] = "Add Product";
+    var categories = MakeupStore.Controllers.ProductsController.Categories;
+}
+
+<h1>Add Product</h1>
+<hr />
+<div class="row">
+  <div class="col-md-5">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+      <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+      <div class="mb-3">
+        <label asp-for="Brand" class="form-label"></label>
+        <input asp-for="Brand" class="form-control" />
+        <span asp-validation-for="Brand" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" class="form-select">
+          @foreach (var c in categories)
+          {
+            <option value="@c">@c</option>
+          }
+        </select>
+        <span asp-validation-for="Category" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="Shade" class="form-label"></label>
+        <input asp-for="Shade" class="form-control" placeholder="e.g. Ruby Red, Nude Pink" />
+        <span asp-validation-for="Shade" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Product Image (JPG, PNG or WEBP, max 2 MB)</label>
+        <input type="file" name="imageFile" id="imageFile" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+        <span class="text-danger">@Html.ValidationMessage("imageFile")</span>
+        <img id="preview" class="img-thumbnail mt-2 d-none" style="max-height:200px" alt="Preview" />
+      </div>
+      <button type="submit" class="btn btn-dark">Create</button>
+      <a asp-action="Index" class="btn btn-outline-secondary">Back to List</a>
+    </form>
+  </div>
+</div>
+
+@section Scripts {
+  @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+  <script>
+    document.getElementById('imageFile').addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      var img = document.getElementById('preview');
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        img.classList.remove('d-none');
+      }
+    });
+  </script>
+}

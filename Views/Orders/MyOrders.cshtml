@@ -1,0 +1,48 @@
+@model IEnumerable<MakeupStore.Models.Order>
+@{ ViewData["Title"] = "My Orders"; }
+
+<h1 class="mb-4">My Orders</h1>
+
+@if (TempData["Message"] != null)
+{
+  <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (!Model.Any())
+{
+  <p class="text-muted">You have not placed any orders yet.</p>
+  <a asp-controller="Products" asp-action="Index" class="btn btn-dark">Browse Products</a>
+}
+else
+{
+  <div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead class="table-dark">
+      <tr><th>Order #</th><th>Date</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+      var badge = o.Status switch
+      {
+        "Pending" => "bg-warning text-dark",
+        "Confirmed" => "bg-primary",
+        "Shipped" => "bg-info text-dark",
+        "Delivered" => "bg-success",
+        "Cancelled" => "bg-danger",
+        _ => "bg-secondary"
+      };
+      <tr>
+        <td>#@o.OrderID</td>
+        <td>@o.OrderDate.ToString("dd MMM yyyy")</td>
+        <td class="text-capitalize">@o.ProductTitle</td>
+        <td>@o.Quantity</td>
+        <td>Rs @o.TotalPrice.ToString("N2")</td>
+        <td><span class="badge @badge">@o.Status</span></td>
+        <td><a asp-action="Details" asp-route-id="@o.OrderID" class="btn btn-sm btn-outline-dark">View</a></td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  </div>
+}

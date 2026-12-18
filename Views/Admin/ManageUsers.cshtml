@@ -1,0 +1,57 @@
+@model IEnumerable<MakeupStore.Models.AppUser>
+@{
+    ViewData["Title"] = "Manage Users";
+    var currentId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="mb-0">Manage Users</h1>
+  <a asp-action="Index" class="btn btn-outline-dark">Dashboard</a>
+</div>
+
+@if (TempData["Message"] != null)
+{
+  <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+  <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped align-middle">
+  <thead class="table-dark">
+    <tr><th>ID</th><th>Full Name</th><th>Email</th><th>Role</th><th></th></tr>
+  </thead>
+  <tbody>
+  @foreach (var u in Model)
+  {
+    <tr>
+      <td>@u.UserID</td>
+      <td>@u.FullName</td>
+      <td>@u.Email</td>
+      <td>
+        @if (u.Role == "Admin") { <span class="badge bg-success">Admin</span> }
+        else { <span class="badge bg-secondary">User</span> }
+      </td>
+      <td>
+        @if (u.UserID.ToString() == currentId)
+        {
+          <span class="text-muted">(you)</span>
+        }
+        else
+        {
+          <form asp-action="ToggleRole" asp-route-id="@u.UserID" method="post" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-outline-primary">
+              @(u.Role == "Admin" ? "Make User" : "Make Admin")
+            </button>
+          </form>
+          <form asp-action="DeleteUser" asp-route-id="@u.UserID" method="post" class="d-inline"
+                onsubmit="return confirm('Delete this user?');">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        }
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
